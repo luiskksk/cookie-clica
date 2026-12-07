@@ -476,7 +476,7 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
   .score-panel { margin-top: 23px; }
   .score { font-size: 51px; }
   .cookie-area { min-height: 285px; }
-  .cookie-button { width: 235px; height: 235px; }
+  .cookie-button { width: min(270px, 65vw); height: min(270px, 65vw); }
   .spark-one { left: 8%; }
   .spark-two { right: 8%; }
   .play-footer { gap: 18px; }
