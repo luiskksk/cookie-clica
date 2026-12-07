@@ -14,8 +14,6 @@
     score: document.getElementById("score"),
     cookie: document.getElementById("cookieButton"),
     cookieArea: document.getElementById("cookieArea"),
-    progressFill: document.getElementById("progressFill"),
-    progressText: document.getElementById("progressText"),
     perClick: document.getElementById("perClick"),
     cookieSize: document.getElementById("cookieSize"),
     notice: document.getElementById("notice"),
@@ -33,8 +31,6 @@
 
   function atualizarInterface() {
     elementos.score.textContent = pontos.toString().padStart(4, "0");
-    elementos.progressFill.style.width = ((pontos % 1000) / 1000 * 100) + "%";
-    elementos.progressText.textContent = formatarPontos(pontos) + " pontos acumulados";
     elementos.perClick.textContent = formatarPontos(pontosPorClique) + (pontosPorClique === 1 ? " ponto" : " pontos");
 
     if (Math.abs(tamanhoCookie - tamanhoOriginalCookie) < 1) {
@@ -57,28 +53,30 @@
     avisoTimer = setTimeout(() => elementos.notice.classList.remove("show"), 2300);
   }
 
-  function tocarSom(frequencia = 180, duracao = .07, tipo = "sine") {
-    if (!somAtivo) return;
+  function prepararAudio() {
+    if (!audioContext) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) { mostrarAviso("Seu navegador não liberou áudio Web Audio."); return false; }
+      audioContext = new AudioCtx();
+    }
+    if (audioContext.state === "suspended") audioContext.resume();
+    return true;
+  }
 
+  function tocarSom(frequencia = 180, duracao = .09, tipo = "triangle") {
+    if (!somAtivo || !prepararAudio()) return;
     try {
-      audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
-      if (audioContext.state === "suspended") audioContext.resume();
-
       const oscilador = audioContext.createOscillator();
       const volume = audioContext.createGain();
       const inicio = audioContext.currentTime;
-
       oscilador.type = tipo;
       oscilador.frequency.setValueAtTime(frequencia, inicio);
-      volume.gain.setValueAtTime(.045, inicio);
+      oscilador.frequency.exponentialRampToValueAtTime(Math.max(55, frequencia * .58), inicio + duracao);
+      volume.gain.setValueAtTime(.13, inicio);
       volume.gain.exponentialRampToValueAtTime(.001, inicio + duracao);
-      oscilador.connect(volume);
-      volume.connect(audioContext.destination);
-      oscilador.start(inicio);
-      oscilador.stop(inicio + duracao);
-    } catch (erro) {
-      // O navegador pode bloquear áudio; isso não interfere na partida.
-    }
+      oscilador.connect(volume); volume.connect(audioContext.destination);
+      oscilador.start(inicio); oscilador.stop(inicio + duracao);
+    } catch (erro) { mostrarAviso("Não consegui iniciar o som. Confira o áudio do navegador."); }
   }
 
   function mostrarPontosFlutuantes(valor) {
@@ -165,38 +163,33 @@
     elementos.soundToggle.setAttribute("aria-pressed", String(somAtivo));
     elementos.soundIcon.textContent = somAtivo ? "♫" : "♪";
     elementos.soundLabel.textContent = somAtivo ? "Som ligado" : "Som desligado";
-    if (somAtivo) tocarSom(330, .1);
+    if (somAtivo) { prepararAudio(); tocarSom(660, .18, "square"); mostrarAviso("SOM LIGADO! 🔊"); } else { mostrarAviso("Som desligado."); }
   });
 
   const memes = [
-    ["🤡", "EU SÓ IA CLICAR UMA VEZ"],
-    ["💀", "MINHA VIDA SOCIAL: 404"],
-    ["🗿", "ABSOLUTE COOKIE"],
-    ["📈", "STONKS DO BISCOITO"],
-    ["🐸", "É SOBRE ISSO"],
-    ["😭", "O COOKIE NÃO AGUENTA"],
-    ["🧠", "QI DE 7.000"],
-    ["🫡", "SERVINDO AO COOKIE"],
-    ["🚀", "RUMO AO INFINITO"],
-    ["👁️", "ELE SABE O QUE VOCÊ FEZ"],
-    ["🍞", "NÃO É PÃO, É ARTE"],
-    ["⚰️", "FOI DE BASE"],
-    ["🦆", "QUACK QUACK, CLIQUE"],
-    ["🔥", "COZINHANDO ABSOLUTAMENTE NADA"],
-    ["🐒", "MACACO CLICADOR"],
-    ["✨", "CEO DO BISCOITO"]
+    ["https://i.imgflip.com/1g8my4.jpg", "QUANDO O COOKIE PAGA O ALUGUEL"],
+    ["https://i.imgflip.com/26am.jpg", "EU DEPOIS DE +1 PONTO"],
+    ["https://i.imgflip.com/1bij.jpg", "NÃO TEM COMO PARAR"],
+    ["https://i.imgflip.com/1ur9b0.jpg", "MINHA ECONOMIA"],
+    ["https://i.imgflip.com/1otk96.jpg", "EU E MEUS 3 PONTOS"],
+    ["https://i.imgflip.com/2fm6x.jpg", "ABSOLUTAMENTE CINEMA"],
+    ["https://i.imgflip.com/4t0m5.jpg", "O COOKIE ME OBSERVA"],
+    ["https://i.imgflip.com/3lmzyx.jpg", "EU NO CONTROLE"]
   ];
 
   function espalharMemes() {
     const nuvem = document.getElementById("memeCloud");
     const embaralhados = [...memes].sort(() => Math.random() - 0.5).slice(0, 8);
-    embaralhados.forEach(([emoji, frase], indice) => {
+    embaralhados.forEach(([imagem, frase], indice) => {
       const figurinha = document.createElement("div");
       figurinha.className = "meme-sticker";
       figurinha.style.setProperty("--tilt", (Math.random() * 18 - 9) + "deg");
-      figurinha.innerHTML = '<span class="meme-emoji"></span><span class="meme-caption"></span>';
-      figurinha.querySelector(".meme-emoji").textContent = emoji;
-      figurinha.querySelector(".meme-caption").textContent = frase;
+      const foto = document.createElement("img");
+      foto.src = imagem; foto.alt = frase; foto.loading = "lazy"; foto.referrerPolicy = "no-referrer";
+      foto.onerror = () => figurinha.remove();
+      const legenda = document.createElement("span");
+      legenda.className = "meme-caption"; legenda.textContent = frase;
+      figurinha.append(foto, legenda);
       figurinha.style.animationDelay = (indice * -.37) + "s";
       nuvem.appendChild(figurinha);
     });
