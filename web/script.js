@@ -1,6 +1,5 @@
 (() => {
   // Regras originais do jogo
-  const PONTUACAO_MAXIMA = 6767;
   const REDUCAO_POR_CLIQUE = 15;
 
   let pontos = 0;
@@ -34,8 +33,8 @@
 
   function atualizarInterface() {
     elementos.score.textContent = pontos.toString().padStart(4, "0");
-    elementos.progressFill.style.width = (pontos / PONTUACAO_MAXIMA * 100) + "%";
-    elementos.progressText.textContent = Math.floor(pontos / PONTUACAO_MAXIMA * 100) + "% concluído";
+    elementos.progressFill.style.width = ((pontos % 1000) / 1000 * 100) + "%";
+    elementos.progressText.textContent = formatarPontos(pontos) + " pontos acumulados";
     elementos.perClick.textContent = formatarPontos(pontosPorClique) + (pontosPorClique === 1 ? " ponto" : " pontos");
 
     if (Math.abs(tamanhoCookie - tamanhoOriginalCookie) < 1) {
@@ -109,17 +108,12 @@
       elementos.cookie.style.height = tamanhoCookie + "px";
     }
 
-    const ganho = Math.min(pontosPorClique, PONTUACAO_MAXIMA - pontos);
-    if (ganho > 0) {
-      pontos += ganho;
-      mostrarPontosFlutuantes(ganho);
-    }
+    const ganho = pontosPorClique;
+    pontos += ganho;
+    mostrarPontosFlutuantes(ganho);
 
     atualizarInterface();
 
-    if (pontos === PONTUACAO_MAXIMA) {
-      mostrarAviso("Você chegou aos 6.767 pontos! Parabéns!");
-    }
   }
 
   function comprarMelhoria(custo, aumento, descricao) {
@@ -174,5 +168,40 @@
     if (somAtivo) tocarSom(330, .1);
   });
 
+  const memes = [
+    ["🤡", "EU SÓ IA CLICAR UMA VEZ"],
+    ["💀", "MINHA VIDA SOCIAL: 404"],
+    ["🗿", "ABSOLUTE COOKIE"],
+    ["📈", "STONKS DO BISCOITO"],
+    ["🐸", "É SOBRE ISSO"],
+    ["😭", "O COOKIE NÃO AGUENTA"],
+    ["🧠", "QI DE 7.000"],
+    ["🫡", "SERVINDO AO COOKIE"],
+    ["🚀", "RUMO AO INFINITO"],
+    ["👁️", "ELE SABE O QUE VOCÊ FEZ"],
+    ["🍞", "NÃO É PÃO, É ARTE"],
+    ["⚰️", "FOI DE BASE"],
+    ["🦆", "QUACK QUACK, CLIQUE"],
+    ["🔥", "COZINHANDO ABSOLUTAMENTE NADA"],
+    ["🐒", "MACACO CLICADOR"],
+    ["✨", "CEO DO BISCOITO"]
+  ];
+
+  function espalharMemes() {
+    const nuvem = document.getElementById("memeCloud");
+    const embaralhados = [...memes].sort(() => Math.random() - 0.5).slice(0, 8);
+    embaralhados.forEach(([emoji, frase], indice) => {
+      const figurinha = document.createElement("div");
+      figurinha.className = "meme-sticker";
+      figurinha.style.setProperty("--tilt", (Math.random() * 18 - 9) + "deg");
+      figurinha.innerHTML = '<span class="meme-emoji"></span><span class="meme-caption"></span>';
+      figurinha.querySelector(".meme-emoji").textContent = emoji;
+      figurinha.querySelector(".meme-caption").textContent = frase;
+      figurinha.style.animationDelay = (indice * -.37) + "s";
+      nuvem.appendChild(figurinha);
+    });
+  }
+
+  espalharMemes();
   atualizarInterface();
 })();
