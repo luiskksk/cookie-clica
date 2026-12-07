@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#3cb371">
+  <title>Cookie Clica</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game" aria-label="Cookie Clica">
+    <div class="top-pattern" aria-hidden="true">67 67 67 67 67 67 67 67 67 67 67 67 67</div>
+
+    <div class="score" id="score" aria-live="polite">0000</div>
+
+    <button class="cookie-button" id="cookieButton" type="button" aria-label="Clicar no cookie">
+      <img src="https://raw.githubusercontent.com/luiskksk/cookie-clica/main/Cookie%20Clicla/Resources/cookies_thawandserve.png" alt="Cookie" draggable="false">
+    </button>
+
+    <section class="shop" aria-label="Melhorias">
+      <div class="upgrade">
+        <div class="upgrade-title">+2 pontos</div>
+        <button type="button" id="buy2">Comprar 10 pontos</button>
+      </div>
+      <div class="upgrade">
+        <div class="upgrade-title">+5 pontos</div>
+        <button type="button" id="buy5">Comprar 100 pontos</button>
+      </div>
+      <div class="upgrade">
+        <div class="upgrade-title">+50 pontos</div>
+        <button type="button" id="buy50">Comprar 350 pontos</button>
+      </div>
+    </section>
+
+    <button class="new-cookie" id="newCookie" type="button">Comprar novo cookie</button>
+
+    <div class="bottom-image bottom-left" aria-hidden="true">
+      <img src="https://raw.githubusercontent.com/luiskksk/cookie-clica/main/Cookie%20Clicla/Resources/3d7791b811dcf.png%21sw800" alt="">
+    </div>
+    <div class="bottom-image bottom-right" aria-hidden="true">
+      <img src="https://raw.githubusercontent.com/luiskksk/cookie-clica/main/Cookie%20Clicla/Resources/3d7791b811dcf.png%21sw800" alt="">
+    </div>
+
+    <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false" title="Ativar ou desativar sons">Som: desligado</button>
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
