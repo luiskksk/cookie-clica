@@ -9,6 +9,8 @@
   let somAtivo = false;
   let audioContext = null;
   let avisoTimer = null;
+  let musicaTimer = null;
+  let passoMusica = 0;
 
   const elementos = {
     score: document.getElementById("score"),
@@ -63,7 +65,7 @@
     return true;
   }
 
-  function tocarSom(frequencia = 180, duracao = .09, tipo = "triangle") {
+  function tocarSom(frequencia = 180, duracao = .09, tipo = "triangle", volumeBase = .13) {
     if (!somAtivo || !prepararAudio()) return;
     try {
       const oscilador = audioContext.createOscillator();
@@ -72,12 +74,39 @@
       oscilador.type = tipo;
       oscilador.frequency.setValueAtTime(frequencia, inicio);
       oscilador.frequency.exponentialRampToValueAtTime(Math.max(55, frequencia * .58), inicio + duracao);
-      volume.gain.setValueAtTime(.13, inicio);
+      volume.gain.setValueAtTime(volumeBase, inicio);
       volume.gain.exponentialRampToValueAtTime(.001, inicio + duracao);
       oscilador.connect(volume); volume.connect(audioContext.destination);
       oscilador.start(inicio); oscilador.stop(inicio + duracao);
     } catch (erro) { mostrarAviso("Não consegui iniciar o som. Confira o áudio do navegador."); }
   }
+
+  // Trilha original sintetizada no navegador, sem depender de arquivo externo.
+  function tocarNotaMusical(nota, duracao = .19) {
+    if (!audioContext || audioContext.state !== 'running') return;
+    const osc = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    const inicio = audioContext.currentTime;
+    osc.type = 'sine'; osc.frequency.setValueAtTime(nota, inicio);
+    gain.gain.setValueAtTime(.0001, inicio);
+    gain.gain.linearRampToValueAtTime(.025, inicio + .025);
+    gain.gain.exponentialRampToValueAtTime(.0001, inicio + duracao);
+    osc.connect(gain); gain.connect(audioContext.destination);
+    osc.start(inicio); osc.stop(inicio + duracao + .02);
+  }
+  function iniciarMusica() {
+    if (!prepararAudio()) return;
+    const notas = [523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+    passoMusica = 0; clearInterval(musicaTimer);
+    tocarNotaMusical(notas[passoMusica++]);
+    musicaTimer = setInterval(() => {
+      if (!somAtivo) return;
+      tocarNotaMusical(notas[passoMusica % notas.length], .2);
+      if (passoMusica % 4 === 0) tocarNotaMusical(notas[(passoMusica + 4) % notas.length] / 2, .32);
+      passoMusica++;
+    }, 230);
+  }
+  function pararMusica() { clearInterval(musicaTimer); musicaTimer = null; }
 
   function mostrarPontosFlutuantes(valor) {
     const texto = document.createElement("span");
@@ -163,38 +192,52 @@
     elementos.soundToggle.setAttribute("aria-pressed", String(somAtivo));
     elementos.soundIcon.textContent = somAtivo ? "♫" : "♪";
     elementos.soundLabel.textContent = somAtivo ? "Som ligado" : "Som desligado";
-    if (somAtivo) { prepararAudio(); tocarSom(660, .18, "square"); mostrarAviso("SOM LIGADO! 🔊"); } else { mostrarAviso("Som desligado."); }
+    if (somAtivo) {
+      iniciarMusica(); tocarSom(660, .18, 'square');
+      elementos.soundLabel.textContent = 'Música ligada';
+      mostrarAviso('TRILHA SONORA DO CAOS ATIVADA');
+    } else {
+      pararMusica(); elementos.soundLabel.textContent = 'Música desligada';
+      mostrarAviso('Silêncio no hospício.');
+    }
   });
 
   const memes = [
-    ["https://i.imgflip.com/1g8my4.jpg", "QUANDO O COOKIE PAGA O ALUGUEL"],
-    ["https://i.imgflip.com/26am.jpg", "EU DEPOIS DE +1 PONTO"],
-    ["https://i.imgflip.com/1bij.jpg", "NÃO TEM COMO PARAR"],
-    ["https://i.imgflip.com/1ur9b0.jpg", "MINHA ECONOMIA"],
-    ["https://i.imgflip.com/1otk96.jpg", "EU E MEUS 3 PONTOS"],
-    ["https://i.imgflip.com/2fm6x.jpg", "ABSOLUTAMENTE CINEMA"],
-    ["https://i.imgflip.com/4t0m5.jpg", "O COOKIE ME OBSERVA"],
-    ["https://i.imgflip.com/3lmzyx.jpg", "EU NO CONTROLE"]
+    ['https://i.imgflip.com/1g8my4.jpg','O COOKIE É MEU PATRÃO'],
+    ['https://i.imgflip.com/26am.jpg','EU APÓS 1 CLIQUE'],
+    ['https://i.imgflip.com/1bij.jpg','NÃO SEI PARAR'],
+    ['https://i.imgflip.com/1ur9b0.jpg','MINHA CONTA BANCÁRIA'],
+    ['https://i.imgflip.com/1otk96.jpg','3 PONTOS. SOU RICO.'],
+    ['https://i.imgflip.com/2fm6x.jpg','CINEMA ABSOLUTO'],
+    ['https://i.imgflip.com/4t0m5.jpg','ELE ESTÁ ME JULGANDO'],
+    ['https://i.imgflip.com/3lmzyx.jpg','EU TENHO UM PLANO'],
+    ['https://i.imgflip.com/1g8my4.jpg','A FIRMA NÃO PODE PARAR'],
+    ['https://i.imgflip.com/26am.jpg','MINHA ÚNICA HABILIDADE'],
+    ['https://i.imgflip.com/1bij.jpg','CLIQUEI, LOGO EXISTO'],
+    ['https://i.imgflip.com/1ur9b0.jpg','INVESTIMENTO DE ALTO RISCO'],
+    ['https://i.imgflip.com/1otk96.jpg','O PIX CAIU EM COOKIE'],
+    ['https://i.imgflip.com/2fm6x.jpg','OBRA-PRIMA DUVIDOSA'],
+    ['https://i.imgflip.com/4t0m5.jpg','MINHA MÃE VENDO ISSO'],
+    ['https://i.imgflip.com/3lmzyx.jpg','CONFIA NO PROCESSO'],
+    ['https://i.imgflip.com/1bij.jpg','EU SOU O PRÓPRIO PROBLEMA'],
+    ['https://i.imgflip.com/26am.jpg','CADÊ MEU AUMENTO?']
   ];
-
-  function espalharMemes() {
-    const nuvem = document.getElementById("memeCloud");
-    const embaralhados = [...memes].sort(() => Math.random() - 0.5).slice(0, 8);
-    embaralhados.forEach(([imagem, frase], indice) => {
-      const figurinha = document.createElement("div");
-      figurinha.className = "meme-sticker";
-      figurinha.style.setProperty("--tilt", (Math.random() * 18 - 9) + "deg");
-      const foto = document.createElement("img");
-      foto.src = imagem; foto.alt = frase; foto.loading = "lazy"; foto.referrerPolicy = "no-referrer";
-      foto.onerror = () => figurinha.remove();
-      const legenda = document.createElement("span");
-      legenda.className = "meme-caption"; legenda.textContent = frase;
-      figurinha.append(foto, legenda);
-      figurinha.style.animationDelay = (indice * -.37) + "s";
-      nuvem.appendChild(figurinha);
-    });
+  function criarFigurinha(dados, container, indice, espalhar = false) {
+    const [imagem, frase] = dados;
+    const figurinha = document.createElement('div'); figurinha.className = 'meme-sticker';
+    const foto = document.createElement('img'); foto.src = imagem; foto.alt = frase; foto.loading = 'lazy'; foto.referrerPolicy = 'no-referrer';
+    foto.onerror = () => figurinha.remove();
+    const legenda = document.createElement('span'); legenda.className = 'meme-caption'; legenda.textContent = frase;
+    figurinha.append(foto, legenda); figurinha.style.animationDelay = (indice * -.31) + 's';
+    if (espalhar) { figurinha.style.left = (2 + Math.random() * 88) + '%'; figurinha.style.top = (3 + Math.random() * 88) + '%'; }
+    container.appendChild(figurinha);
   }
-
+  function espalharMemes() {
+    const nuvem = document.getElementById('memeCloud');
+    const mural = document.getElementById('memeWall');
+    [...memes].sort(() => Math.random() - .5).slice(0,8).forEach((m,i) => criarFigurinha(m,nuvem,i));
+    [...memes].sort(() => Math.random() - .5).slice(0,15).forEach((m,i) => criarFigurinha(m,mural,i,true));
+  }
   espalharMemes();
   atualizarInterface();
 })();
