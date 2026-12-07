@@ -1,12 +1,12 @@
 (() => {
   // Regras originais do jogo
   const PONTUACAO_MAXIMA = 6767;
-  const TAMANHO_ORIGINAL = 270;
   const REDUCAO_POR_CLIQUE = 15;
 
   let pontos = 0;
   let pontosPorClique = 1;
-  let tamanhoCookie = TAMANHO_ORIGINAL;
+  let tamanhoOriginalCookie = 270;
+  let tamanhoCookie = 270;
   let somAtivo = false;
   let audioContext = null;
   let avisoTimer = null;
@@ -25,6 +25,9 @@
     soundLabel: document.getElementById("soundLabel")
   };
 
+  tamanhoOriginalCookie = elementos.cookie.getBoundingClientRect().width;
+  tamanhoCookie = tamanhoOriginalCookie;
+
   function formatarPontos(valor) {
     return valor.toLocaleString("pt-BR");
   }
@@ -35,7 +38,7 @@
     elementos.progressText.textContent = Math.floor(pontos / PONTUACAO_MAXIMA * 100) + "% concluído";
     elementos.perClick.textContent = formatarPontos(pontosPorClique) + (pontosPorClique === 1 ? " ponto" : " pontos");
 
-    if (tamanhoCookie === TAMANHO_ORIGINAL) {
+    if (Math.abs(tamanhoCookie - tamanhoOriginalCookie) < 1) {
       elementos.cookieSize.textContent = "Tamanho original";
     } else if (tamanhoCookie <= 65) {
       elementos.cookieSize.textContent = "Quase acabou!";
@@ -139,9 +142,9 @@
     }
 
     pontos -= 10;
-    tamanhoCookie = TAMANHO_ORIGINAL;
-    elementos.cookie.style.width = TAMANHO_ORIGINAL + "px";
-    elementos.cookie.style.height = TAMANHO_ORIGINAL + "px";
+    tamanhoCookie = tamanhoOriginalCookie;
+    elementos.cookie.style.width = tamanhoOriginalCookie + "px";
+    elementos.cookie.style.height = tamanhoOriginalCookie + "px";
     atualizarInterface();
     tocarSom(600, .14, "sine");
     mostrarAviso("Cookie novinho em folha!");
