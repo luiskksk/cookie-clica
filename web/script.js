@@ -65,7 +65,7 @@
     return true;
   }
 
-  function tocarSom(frequencia = 180, duracao = .09, tipo = "triangle", volumeBase = .13) {
+  function tocarSom(frequencia = 180, duracao = .12, tipo = "sawtooth", volumeBase = .38) {
     if (!somAtivo || !prepararAudio()) return;
     try {
       const oscilador = audioContext.createOscillator();
@@ -89,22 +89,23 @@
     const inicio = audioContext.currentTime;
     osc.type = 'sine'; osc.frequency.setValueAtTime(nota, inicio);
     gain.gain.setValueAtTime(.0001, inicio);
-    gain.gain.linearRampToValueAtTime(.025, inicio + .025);
+    gain.gain.linearRampToValueAtTime(.16, inicio + .035);
     gain.gain.exponentialRampToValueAtTime(.0001, inicio + duracao);
     osc.connect(gain); gain.connect(audioContext.destination);
     osc.start(inicio); osc.stop(inicio + duracao + .02);
   }
   function iniciarMusica() {
     if (!prepararAudio()) return;
-    const notas = [523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,523.25,659.25,783.99,1046.5,880,783.99,659.25,587.33];
+    const notas = [392,523.25,659.25,783.99,698.46,587.33,523.25,659.25,880,783.99,698.46,587.33,440,587.33,698.46,880];
     passoMusica = 0; clearInterval(musicaTimer);
     tocarNotaMusical(notas[passoMusica++]);
     musicaTimer = setInterval(() => {
       if (!somAtivo) return;
-      tocarNotaMusical(notas[passoMusica % notas.length], .2);
-      if (passoMusica % 4 === 0) tocarNotaMusical(notas[(passoMusica + 4) % notas.length] / 2, .32);
+      tocarNotaMusical(notas[passoMusica % notas.length], .28);
+      if (passoMusica % 2 === 0) tocarNotaMusical(notas[(passoMusica + 4) % notas.length] / 2, .42);
+      if (passoMusica % 4 === 0) tocarNotaMusical(notas[(passoMusica + 7) % notas.length] * 1.5, .18);
       passoMusica++;
-    }, 230);
+    }, 260);
   }
   function pararMusica() { clearInterval(musicaTimer); musicaTimer = null; }
 
@@ -126,7 +127,7 @@
   }
 
   function clicarCookie() {
-    tocarSom(155, .055, "triangle");
+    tocarSom(155, .10, "sawtooth", .48);
     animarClique();
 
     if (tamanhoCookie > 50) {
@@ -152,7 +153,7 @@
     pontos -= custo;
     pontosPorClique += aumento;
     atualizarInterface();
-    tocarSom(420, .12, "sine");
+    tocarSom(420, .18, "square", .42);
     mostrarAviso("Melhoria comprada! Agora você ganha +" + formatarPontos(pontosPorClique) + " por clique.");
   }
 
@@ -167,7 +168,7 @@
     elementos.cookie.style.width = tamanhoOriginalCookie + "px";
     elementos.cookie.style.height = tamanhoOriginalCookie + "px";
     atualizarInterface();
-    tocarSom(600, .14, "sine");
+    tocarSom(600, .20, "sawtooth", .44);
     mostrarAviso("Cookie novinho em folha!");
   }
 
@@ -193,7 +194,7 @@
     elementos.soundIcon.textContent = somAtivo ? "♫" : "♪";
     elementos.soundLabel.textContent = somAtivo ? "Som ligado" : "Som desligado";
     if (somAtivo) {
-      iniciarMusica(); tocarSom(660, .18, 'square');
+      iniciarMusica(); tocarSom(660, .25, 'sawtooth', .5);
       elementos.soundLabel.textContent = 'Música ligada';
       mostrarAviso('TRILHA SONORA DO CAOS ATIVADA');
     } else {
