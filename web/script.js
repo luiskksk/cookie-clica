@@ -1,36 +1,61 @@
 (() => {
+  // Regras originais do jogo
+  const PONTUACAO_MAXIMA = 6767;
+  const TAMANHO_ORIGINAL = 270;
+  const REDUCAO_POR_CLIQUE = 15;
+
   let pontos = 0;
   let pontosPorClique = 1;
-
-  const score = document.getElementById("score");
-  const cookie = document.getElementById("cookieButton");
-  const newCookie = document.getElementById("newCookie");
-  const notice = document.getElementById("notice");
-  const soundToggle = document.getElementById("soundToggle");
-
-  const tamanhoOriginal = {
-    width: 494,
-    height: 500,
-    left: 249,
-    top: 204
-  };
-
+  let tamanhoCookie = TAMANHO_ORIGINAL;
   let somAtivo = false;
   let audioContext = null;
-  let noticeTimer = null;
+  let avisoTimer = null;
 
-  function atualizarPlacar() {
-    score.textContent = pontos.toString().padStart(4, "0");
+  const elementos = {
+    score: document.getElementById("score"),
+    cookie: document.getElementById("cookieButton"),
+    cookieArea: document.getElementById("cookieArea"),
+    progressFill: document.getElementById("progressFill"),
+    progressText: document.getElementById("progressText"),
+    perClick: document.getElementById("perClick"),
+    cookieSize: document.getElementById("cookieSize"),
+    notice: document.getElementById("notice"),
+    soundToggle: document.getElementById("soundToggle"),
+    soundIcon: document.getElementById("soundIcon"),
+    soundLabel: document.getElementById("soundLabel")
+  };
+
+  function formatarPontos(valor) {
+    return valor.toLocaleString("pt-BR");
+  }
+
+  function atualizarInterface() {
+    elementos.score.textContent = pontos.toString().padStart(4, "0");
+    elementos.progressFill.style.width = (pontos / PONTUACAO_MAXIMA * 100) + "%";
+    elementos.progressText.textContent = Math.floor(pontos / PONTUACAO_MAXIMA * 100) + "% concluído";
+    elementos.perClick.textContent = formatarPontos(pontosPorClique) + (pontosPorClique === 1 ? " ponto" : " pontos");
+
+    if (tamanhoCookie === TAMANHO_ORIGINAL) {
+      elementos.cookieSize.textContent = "Tamanho original";
+    } else if (tamanhoCookie <= 65) {
+      elementos.cookieSize.textContent = "Quase acabou!";
+    } else {
+      elementos.cookieSize.textContent = "Mordido";
+    }
+
+    document.getElementById("level2").textContent = "PRÓXIMO CLIQUE: +" + formatarPontos(pontosPorClique + 2);
+    document.getElementById("level5").textContent = "PRÓXIMO CLIQUE: +" + formatarPontos(pontosPorClique + 5);
+    document.getElementById("level50").textContent = "PRÓXIMO CLIQUE: +" + formatarPontos(pontosPorClique + 50);
   }
 
   function mostrarAviso(mensagem) {
-    notice.textContent = mensagem;
-    notice.classList.add("show");
-    clearTimeout(noticeTimer);
-    noticeTimer = setTimeout(() => notice.classList.remove("show"), 2200);
+    elementos.notice.textContent = mensagem;
+    elementos.notice.classList.add("show");
+    clearTimeout(avisoTimer);
+    avisoTimer = setTimeout(() => elementos.notice.classList.remove("show"), 2300);
   }
 
-  function tocarBeep(frequencia = 150, duracao = 0.07) {
+  function tocarSom(frequencia = 180, duracao = .07, tipo = "sine") {
     if (!somAtivo) return;
 
     try {
@@ -39,88 +64,112 @@
 
       const oscilador = audioContext.createOscillator();
       const volume = audioContext.createGain();
+      const inicio = audioContext.currentTime;
 
-      oscilador.type = "square";
-      oscilador.frequency.value = frequencia;
-      volume.gain.setValueAtTime(0.035, audioContext.currentTime);
-      volume.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + duracao);
-
+      oscilador.type = tipo;
+      oscilador.frequency.setValueAtTime(frequencia, inicio);
+      volume.gain.setValueAtTime(.045, inicio);
+      volume.gain.exponentialRampToValueAtTime(.001, inicio + duracao);
       oscilador.connect(volume);
       volume.connect(audioContext.destination);
-      oscilador.start();
-      oscilador.stop(audioContext.currentTime + duracao);
+      oscilador.start(inicio);
+      oscilador.stop(inicio + duracao);
     } catch (erro) {
-      // O jogo continua funcionando mesmo se o navegador bloquear o áudio.
+      // O navegador pode bloquear áudio; isso não interfere na partida.
     }
   }
 
-  function comprarUpgrade(custo, aumento, mensagem) {
-    if (pontos >= custo) {
-      pontos -= custo;
-      pontosPorClique += aumento;
-      atualizarPlacar();
-      tocarBeep(440, 0.1);
-    } else {
-      mostrarAviso(mensagem);
+  function mostrarPontosFlutuantes(valor) {
+    const texto = document.createElement("span");
+    texto.className = "floating-point";
+    texto.textContent = "+" + formatarPontos(valor);
+    texto.style.left = (35 + Math.random() * 30) + "%";
+    texto.style.top = (28 + Math.random() * 28) + "%";
+    elementos.cookieArea.appendChild(texto);
+    texto.addEventListener("animationend", () => texto.remove(), { once: true });
+  }
+
+  function animarClique() {
+    elementos.cookieArea.classList.remove("is-clicking");
+    // Reinicia a animação visual sem alterar o tamanho do botão.
+    void elementos.cookieArea.offsetWidth;
+    elementos.cookieArea.classList.add("is-clicking");
+  }
+
+  function clicarCookie() {
+    tocarSom(155, .055, "triangle");
+    animarClique();
+
+    if (tamanhoCookie > 50) {
+      tamanhoCookie = Math.max(50, tamanhoCookie - REDUCAO_POR_CLIQUE);
+      elementos.cookie.style.width = tamanhoCookie + "px";
+      elementos.cookie.style.height = tamanhoCookie + "px";
+    }
+
+    const ganho = Math.min(pontosPorClique, PONTUACAO_MAXIMA - pontos);
+    if (ganho > 0) {
+      pontos += ganho;
+      mostrarPontosFlutuantes(ganho);
+    }
+
+    atualizarInterface();
+
+    if (pontos === PONTUACAO_MAXIMA) {
+      mostrarAviso("Você chegou aos 6.767 pontos! Parabéns!");
     }
   }
 
-  cookie.addEventListener("click", () => {
-    tocarBeep(150, 0.045);
-
-    const largura = cookie.offsetWidth;
-    const altura = cookie.offsetHeight;
-
-    if (largura > 50 && altura > 50) {
-      cookie.style.width = (largura - 15) + "px";
-      cookie.style.height = (altura - 15) + "px";
+  function comprarMelhoria(custo, aumento, descricao) {
+    if (pontos < custo) {
+      mostrarAviso("Pontos insuficientes para comprar " + descricao + "!");
+      return;
     }
 
-    if (pontos + pontosPorClique <= 6767) {
-      pontos += pontosPorClique;
-      atualizarPlacar();
-    } else if (pontos < 6767) {
-      pontos = 6767;
-      atualizarPlacar();
-    } else {
-      score.textContent = "6767 (MÁXIMO)";
+    pontos -= custo;
+    pontosPorClique += aumento;
+    atualizarInterface();
+    tocarSom(420, .12, "sine");
+    mostrarAviso("Melhoria comprada! Agora você ganha +" + formatarPontos(pontosPorClique) + " por clique.");
+  }
+
+  function comprarNovoCookie() {
+    if (pontos < 10) {
+      mostrarAviso("Pontos insuficientes para comprar um novo Cookie!");
+      return;
     }
-  });
+
+    pontos -= 10;
+    tamanhoCookie = TAMANHO_ORIGINAL;
+    elementos.cookie.style.width = TAMANHO_ORIGINAL + "px";
+    elementos.cookie.style.height = TAMANHO_ORIGINAL + "px";
+    atualizarInterface();
+    tocarSom(600, .14, "sine");
+    mostrarAviso("Cookie novinho em folha!");
+  }
+
+  elementos.cookie.addEventListener("click", clicarCookie);
 
   document.getElementById("buy2").addEventListener("click", () => {
-    comprarUpgrade(10, 2, "Pontos insuficientes para comprar +2 por clique!");
+    comprarMelhoria(10, 2, "+2 por clique");
   });
 
   document.getElementById("buy5").addEventListener("click", () => {
-    comprarUpgrade(100, 5, "Pontos insuficientes para comprar +5 por clique!");
+    comprarMelhoria(100, 5, "+5 por clique");
   });
 
   document.getElementById("buy50").addEventListener("click", () => {
-    comprarUpgrade(350, 50, "Pontos insuficientes para comprar +50 por clique!");
+    comprarMelhoria(350, 50, "+50 por clique");
   });
 
-  newCookie.addEventListener("click", () => {
-    if (pontos >= 10) {
-      pontos -= 10;
-      atualizarPlacar();
+  document.getElementById("newCookie").addEventListener("click", comprarNovoCookie);
 
-      cookie.style.width = tamanhoOriginal.width + "px";
-      cookie.style.height = tamanhoOriginal.height + "px";
-      cookie.style.left = tamanhoOriginal.left + "px";
-      cookie.style.top = tamanhoOriginal.top + "px";
-
-      tocarBeep(600, 0.12);
-    } else {
-      mostrarAviso("Pontos insuficientes para comprar um novo Cookie!");
-    }
-  });
-
-  soundToggle.addEventListener("click", () => {
+  elementos.soundToggle.addEventListener("click", () => {
     somAtivo = !somAtivo;
-    soundToggle.textContent = somAtivo ? "Som: ligado" : "Som: desligado";
-    soundToggle.setAttribute("aria-pressed", String(somAtivo));
-    if (somAtivo) tocarBeep(330, 0.1);
+    elementos.soundToggle.setAttribute("aria-pressed", String(somAtivo));
+    elementos.soundIcon.textContent = somAtivo ? "♫" : "♪";
+    elementos.soundLabel.textContent = somAtivo ? "Som ligado" : "Som desligado";
+    if (somAtivo) tocarSom(330, .1);
   });
 
-  atualizarPlacar();
+  atualizarInterface();
 })();
