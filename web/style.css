@@ -572,3 +572,15 @@ button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .meme-sticker:nth-child(even) { transform:rotate(7deg); }
 .meme-sticker:nth-child(3n) { box-shadow:-4px 5px 0 #b9ef83,7px 7px 0 #17121d; }
 @media(max-width:560px) { .meme-sticker{width:76px;max-width:76px;padding:3px;border-width:2px;box-shadow:3px 3px 0 #ff86bd,5px 5px 0 #17121d}.meme-sticker img{height:48px}.meme-sticker .meme-caption{font-size:6px} }
+.meme-wall{position:fixed;inset:0;z-index:8;overflow:hidden;pointer-events:none}
+.meme-wall .meme-sticker{position:absolute;width:clamp(65px,8vw,108px);max-width:108px;padding:4px;background:#fff!important;border:3px solid #17121d;border-radius:4px;box-shadow:5px 5px 0 #ff86bd,7px 7px 0 #17121d;animation:meme-float 4.2s ease-in-out infinite}
+.meme-wall .meme-sticker img{display:block;width:100%;height:clamp(42px,6vw,72px);object-fit:cover;border:1px solid #17121d}
+.meme-wall .meme-caption{display:block;padding:4px 1px 1px;color:#17121d;font:900 7px/1.05 'DM Sans',sans-serif;text-align:center}
+.meme-wall .meme-sticker:nth-child(3n){box-shadow:5px 5px 0 #b9ef83,7px 7px 0 #17121d}
+@keyframes meme-float{0%,100%{margin-top:0}50%{margin-top:-8px}}
+@media(max-width:650px){.meme-wall .meme-sticker{width:65px;padding:3px;border-width:2px;box-shadow:3px 3px 0 #ff86bd,5px 5px 0 #17121d}.meme-wall .meme-sticker img{height:42px}.meme-wall .meme-caption{font-size:5px}}
+.hero-stamp{background:#ffeb3b;color:#20162a;border:4px dotted #ff4e9b}.hero-stamp strong{color:#6d32b8;text-shadow:3px 3px #ff8fc7}
+.hero h1{text-shadow:2px 3px #6b3ca5}.topbar{border-bottom:3px dashed #ff86bd}
+.play-card{border:3px solid #ff86bd;transform:rotate(-.35deg)}.shop-card{border:3px solid #b9ef83;transform:rotate(.35deg)}
+.sound-toggle{background:#ffea58;color:#25172b;border:3px solid #24172c;box-shadow:4px 4px 0 #ff86bd}#soundIcon{color:#6d32b8}
+.footer{color:#ffc0df;text-shadow:1px 1px #6d32b8}
